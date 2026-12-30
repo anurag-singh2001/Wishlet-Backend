@@ -2,6 +2,8 @@ import { wishRepository } from "../repositories/wish.repository.js";
 import { areReactionsEnabled, reactionService } from "./reaction.service.js";
 import { isValidDeleteToken } from "../utils/delete-token.js";
 import type { ReactionId } from "../schemas/wish.schema.js";
+import { CustomThemeSchema, type CustomTheme } from "../schemas/custom-theme.schema.js";
+import { CUSTOM_OCCASION_ID } from "../config/catalog.js";
 
 export interface OwnedWishSummary {
   slug: string;
@@ -13,6 +15,16 @@ export interface OwnedWishSummary {
   viewCount: number;
   reactions: Record<ReactionId, number>;
   reactionsEnabled: boolean;
+  /** Custom wishes only. */
+  theme?: CustomTheme;
+}
+
+/** The stored theme of a custom wish, if it is still a valid one. */
+function customTheme(occasion: string, content: unknown): CustomTheme | undefined {
+  if (occasion !== CUSTOM_OCCASION_ID || typeof content !== "object" || content === null) {
+    return undefined;
+  }
+  return CustomThemeSchema.safeParse("theme" in content ? content.theme : null).data;
 }
 
 export class MeService {
@@ -21,7 +33,9 @@ export class MeService {
     return Promise.all(
       wishes.map(async (w) => {
         const name = (w.content as Record<string, unknown> | null)?.["recipientName"];
+        const theme = customTheme(w.occasion, w.content);
         return {
+          ...(theme ? { theme } : {}),
           slug: w.slug,
           occasion: w.occasion,
           templateId: w.templateId,

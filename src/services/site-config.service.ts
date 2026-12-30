@@ -32,8 +32,8 @@ function defaultCatalog(): CatalogConfig {
       label: o.label,
       tint: o.tint,
       kind: o.kind,
-      // Core occasions are on; festivals start unpublished with a suggested date range.
-      enabled: o.kind === "core",
+      // Core occasions are on unless the catalog says otherwise; festivals start unpublished.
+      enabled: o.defaultEnabled ?? o.kind === "core",
       order,
       festiveLook: false,
       startsAt: o.defaultStartsAt,

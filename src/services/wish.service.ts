@@ -9,6 +9,7 @@ import { env } from "../config/env.js";
 import { Prisma } from "@prisma/client";
 import crypto from "node:crypto";
 import { hashDeleteToken, isValidDeleteToken } from "../utils/delete-token.js";
+import { slugPrefix } from "../utils/slug.js";
 
 /** Proof of ownership: the creator's delete token and/or the signed-in owner's user id. */
 export interface OwnerAccess {
@@ -30,9 +31,7 @@ export class WishService {
 
     for (let i = 0; i < MAX_RETRIES; i++) {
       const randomId = crypto.randomBytes(4).toString("hex");
-      const cleanOccasion = data.occasion.toLowerCase().replace(/[^a-z0-9]/g, "");
-      const prefix = cleanOccasion.length > 0 ? cleanOccasion : "wish";
-      const slug = `${prefix}-${randomId}`;
+      const slug = `${slugPrefix(data.occasion, content)}-${randomId}`;
 
       try {
         const created = await wishRepository.createWish({

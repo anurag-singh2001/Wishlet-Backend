@@ -12,10 +12,15 @@ export interface CatalogOccasion {
   label: string;
   tint: string;
   kind: OccasionKind;
+  /** Visibility before an admin saves anything. Unset: core on, festival off. */
+  defaultEnabled?: boolean;
   /** Suggested date range for festivals (ISO), used to pre-fill the admin UI. */
   defaultStartsAt: string | null;
   defaultEndsAt: string | null;
 }
+
+export const CUSTOM_TEMPLATE_ID = "custom-canvas";
+export const CUSTOM_OCCASION_ID = "custom";
 
 const CORE = { kind: "core", defaultStartsAt: null, defaultEndsAt: null } as const;
 
@@ -100,6 +105,12 @@ export const TEMPLATES: CatalogTemplate[] = [
     occasion: "newyear",
     description: "A golden year that pops in under fireworks and rising champagne bubbles.",
   },
+  {
+    id: CUSTOM_TEMPLATE_ID,
+    name: "Make your own",
+    occasion: CUSTOM_OCCASION_ID,
+    description: "Your own heading, colours and effects for any occasion.",
+  },
 ];
 
 export const OCCASIONS: CatalogOccasion[] = [
@@ -132,4 +143,12 @@ export const OCCASIONS: CatalogOccasion[] = [
   { id: "thank-you", label: "Thank you", tint: "#EAF7EF", ...CORE },
   { id: "congratulations", label: "Congratulations", tint: "#FFF6DC", ...CORE },
   { id: "sorry", label: "Sorry", tint: "#ECEFFB", ...CORE },
+  // Hidden until an admin switches it on.
+  {
+    id: CUSTOM_OCCASION_ID,
+    label: "Make your own",
+    tint: "#F3EEFF",
+    ...CORE,
+    defaultEnabled: false,
+  },
 ];
