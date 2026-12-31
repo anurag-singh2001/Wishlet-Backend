@@ -38,11 +38,31 @@ A custom wish uses `occasion: "custom"` and `templateId: "custom-canvas"`. Its c
 | --- | --- | --- |
 | occasionName | Text, 1 to 30 characters | Special day |
 | title | Text, 1 to 40 characters | A special wish |
-| palette | sunset, rose, midnight, forest, sky, lavender, gold, stone | sunset |
+| palette | sunset, rose, midnight, forest, sky, lavender, gold, stone, own | sunset |
 | effect | confetti, petals, hearts, sparkles, snow, none | petals |
-| font | classic, handwritten, modern, fancy | handwritten |
+| font | classic, handwritten, modern, fancy, bold, friendly | handwritten |
 | opening | envelope, tap, direct | envelope |
-| sticker | flower, heart, balloon, star, rings, trophy | flower |
+| sticker | flower, heart, balloon, star, rings, trophy, cake, gift, cap, bottle, house, diya, plane, paw | flower |
+
+Optional fields. The backend writes no default for them, so wishes made before them have none. The
+frontend fills the gap when it draws; the last column is what it should use.
+
+| Field | Allowed values | When missing |
+| --- | --- | --- |
+| hue | Whole number, 0 to 359. Required when palette is `own` | - |
+| strength | Whole number, 1 to 5 | 4 |
+| dark | `true` or `false` | light |
+| titleSize | Whole number, 1 to 5 | 3 |
+| align | center, left | center |
+| closing | with-love, best-wishes, good-luck, yours-truly, none, own | with-love |
+| closingText | Text, 1 to 24 characters. Required when closing is `own`, otherwise removed without an error | - |
+| pattern | plain, dots, stripes, floral, stars, rangoli | plain |
+| photoShape | square, circle, polaroid, arch | square |
+| stickerSize | Whole number, 1 to 5 | 3 |
+| stickerPlace | one, three, corners | one |
+| amount | Whole number, 1 to 5 (how much of the effect) | 3 |
+
+Numbers sent as text are refused, and unknown fields are removed.
 
 The title must not contain the recipient's name. The name is shown under it, and group links replace it with `?to=Name`.
 
