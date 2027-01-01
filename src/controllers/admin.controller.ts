@@ -60,8 +60,8 @@ export class AdminController {
 
   async listWishes(request: FastifyRequest, reply: FastifyReply) {
     await requireAdmin(request);
-    const { q, page } = WishListQuerySchema.parse(request.query);
-    return reply.send(await adminService.listWishes(q, page));
+    const { q, page, filter } = WishListQuerySchema.parse(request.query);
+    return reply.send(await adminService.listWishes(q, page, filter));
   }
 
   async deleteWish(request: FastifyRequest, reply: FastifyReply) {

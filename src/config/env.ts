@@ -12,6 +12,8 @@ export interface Env {
   CLOUDINARY_API_KEY: string;
   CLOUDINARY_API_SECRET: string;
   WISH_TTL_HOURS: number;
+  /** Furthest ahead a sender can keep a wish. */
+  MAX_WISH_DAYS: number;
   REACTION_SALT: string;
   GOOGLE_CLIENT_ID: string;
   JWT_SECRET: string;
@@ -61,6 +63,7 @@ export const env: Env = {
   CLOUDINARY_API_KEY: process.env["CLOUDINARY_API_KEY"] ?? "",
   CLOUDINARY_API_SECRET: process.env["CLOUDINARY_API_SECRET"] ?? "",
   WISH_TTL_HOURS: parsePositive(process.env["WISH_TTL_HOURS"], 24),
+  MAX_WISH_DAYS: parsePositive(process.env["MAX_WISH_DAYS"], 90),
   REACTION_SALT: reactionSalt || DEV_REACTION_SALT,
   GOOGLE_CLIENT_ID:
     process.env["GOOGLE_CLIENT_ID"] ||

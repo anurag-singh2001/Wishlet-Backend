@@ -58,6 +58,10 @@ Built with **Fastify**, **TypeScript**, **Prisma ORM**, **PostgreSQL (Neon)**, a
    CLOUDINARY_CLOUD_NAME=your_cloud_name
    CLOUDINARY_API_KEY=your_api_key
    CLOUDINARY_API_SECRET=your_api_secret
+
+   # Optional: a wish stays WISH_TTL_HOURS unless the sender chooses, up to MAX_WISH_DAYS
+   WISH_TTL_HOURS=24
+   MAX_WISH_DAYS=90
    ```
 
 5. Push Prisma database schema:
@@ -83,6 +87,7 @@ The backend server will start on `http://localhost:3001`.
 - `GET /api/v1/wishes` — API usage guide.
 - `POST /api/v1/wishes` — Creates a new Wishlet and returns public shareable URL.
 - `GET /api/v1/wishes/:slug` — Fetches a public Wishlet by unique URL slug.
+- `PATCH /api/v1/wishes/:slug/settings` — Creator only: turns reactions on or off, or changes how long the Wishlet stays (`keepFor`).
 - `DELETE /api/v1/wishes/:slug` — Deletes a Wishlet and purges associated Cloudinary media.
 
 ### 🎨 Templates
@@ -90,6 +95,16 @@ The backend server will start on `http://localhost:3001`.
 
 ### 📊 Counting
 - `POST /api/v1/events` — Visits and steps from the site; needs `X-Events-Key`. Off unless `EVENTS_KEY` and `INSIGHTS_SECRET` are set (see `.env.example`). Rows are deleted after 400 days.
+
+### 📈 Admin reports
+Admins only. All take `?from=YYYY-MM-DD&to=YYYY-MM-DD` (India dates, at most 400 days); answers are cached for 5 minutes. Exact answer shapes and counting rules are in the API reference (`.docs/api.md` of the project folder).
+
+- `GET /api/v1/admin/insights/overview` — `{from,to,countingSince,previous:{from,to},visitors,wishes,wishesOpened,madeAfterWish,perDay:[{date,visitors,wishes}]}`; each of the four is `{current,previous|null}`, the last two holding `{count,total,share}`.
+- `GET /api/v1/admin/insights/sources` — `{from,to,countingSince,sources:[{source,visitors,started,made,madeShare}],campaigns:[{campaign,source,...}],places:{states:[{region,visitors}],unknownState,outsideIndia,unknown},devices:{android,iphone,desktop,other}}`
+- `GET /api/v1/admin/insights/likes` — `{from,to,countingSince,designs:[{templateId,occasion,chosen,finished,finishedShare,made,opened,reacted,reactedShare}],occasions:[{occasion,wishes}],extras:{wishes,photo,voice,sentToMany,suggestedUnchanged},times:number[7][8]}`
+- `GET /api/v1/admin/insights/journey` — `{from,to,countingSince,steps:[{step,visits}],stoppedWriting:{total,nothingTyped,typed,pressedBack,photoUpload,micBlocked},problems:[{kind,times,people}]}`
+- `GET /api/v1/admin/insights/festivals` — `{from,to,countingSince,festivals:[{id,label,startsAt,endsAt,status,counted,wishes,chosen,finished,finishedShare,opened,reacted,reactedShare,busiest:{date,hour,wishes}|null}]}`
+- `GET /api/v1/admin/wishes?q=&page=&filter=all|today|unopened|blocked` — `{items:[{id,slug,occasion,templateId,viewCount,createdAt,expiresAt,owner}],total,page}`
 
 ### 🖼️ Photo Uploads
 - `POST /api/v1/uploads/signature` — Generates a signed SHA-1 authorization token for direct browser-to-Cloudinary CDN uploads.
