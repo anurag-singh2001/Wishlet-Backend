@@ -17,6 +17,10 @@ export interface Env {
   JWT_SECRET: string;
   AUTH_TOKEN_DAYS: number;
   ADMIN_EMAILS: string[];
+  /** Shared with the site, which sends it as X-Events-Key. Empty: recording is off. */
+  EVENTS_KEY: string;
+  /** Keys the HMAC that stands in for a wish link. Empty: recording is off. */
+  INSIGHTS_SECRET: string;
 }
 
 function requireEnv(key: string): string {
@@ -67,4 +71,6 @@ export const env: Env = {
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean),
+  EVENTS_KEY: process.env["EVENTS_KEY"] ?? "",
+  INSIGHTS_SECRET: process.env["INSIGHTS_SECRET"] ?? "",
 };

@@ -1,0 +1,25 @@
+export const old = {
+  occasionName: "Farewell",
+  title: "We will miss you",
+  palette: "sunset",
+  effect: "petals",
+  font: "handwritten",
+  opening: "envelope",
+  sticker: "flower",
+};
+export const full = {
+  ...old,
+  palette: "own",
+  hue: 200,
+  strength: 3,
+  dark: false,
+  titleSize: 3,
+  align: "left",
+  closing: "own",
+  closingText: "See you soon",
+  pattern: "rangoli",
+  photoShape: "arch",
+  stickerSize: 3,
+  stickerPlace: "corners",
+  amount: 3,
+};

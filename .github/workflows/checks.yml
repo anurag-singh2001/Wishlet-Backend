@@ -1,0 +1,46 @@
+name: Checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      # The throwaway Postgres below. `npm test` mocks every repository; only test:db uses it.
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npx prisma migrate deploy
+      # The live database has these two columns, but no migration ever created them.
+      - name: Add the photo columns missing from the migrations (throwaway database only)
+        run: |
+          echo 'ALTER TABLE "Wish" ADD COLUMN "photoUrl" TEXT, ADD COLUMN "photoPublicId" TEXT;' \
+            | npx prisma db execute --stdin --schema prisma/schema.prisma
+      - run: npm run test:db

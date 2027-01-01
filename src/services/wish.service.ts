@@ -9,6 +9,8 @@ import { env } from "../config/env.js";
 import { Prisma } from "@prisma/client";
 import crypto from "node:crypto";
 import { hashDeleteToken, isValidDeleteToken } from "../utils/delete-token.js";
+import { slugPrefix } from "../utils/slug.js";
+import { wishEventsService } from "./wish-events.service.js";
 
 /** Proof of ownership: the creator's delete token and/or the signed-in owner's user id. */
 export interface OwnerAccess {
@@ -17,7 +19,7 @@ export interface OwnerAccess {
 }
 
 export class WishService {
-  async createWish(data: CreateWishInput, ownerId?: string) {
+  async createWish(data: CreateWishInput, ownerId?: string, visitId?: string) {
     const MAX_RETRIES = 3;
 
     const { content, photoUrl, photoPublicId } = await mediaService.sanitize(
@@ -30,9 +32,7 @@ export class WishService {
 
     for (let i = 0; i < MAX_RETRIES; i++) {
       const randomId = crypto.randomBytes(4).toString("hex");
-      const cleanOccasion = data.occasion.toLowerCase().replace(/[^a-z0-9]/g, "");
-      const prefix = cleanOccasion.length > 0 ? cleanOccasion : "wish";
-      const slug = `${prefix}-${randomId}`;
+      const slug = `${slugPrefix(data.occasion, content)}-${randomId}`;
 
       try {
         const created = await wishRepository.createWish({
@@ -47,6 +47,11 @@ export class WishService {
           slug,
         });
 
+        wishEventsService.record("wish_created", created, visitId, {
+          hasPhoto: Boolean(photoUrl),
+          hasVoice: Boolean(content["voiceUrl"]),
+          audience: content["audience"] === "group" ? "group" : "one",
+        });
         void this.purgeExpired().catch((err: unknown) => console.error("purgeExpired failed", err));
         return { ...created, deleteToken };
       } catch (error) {
@@ -127,7 +132,7 @@ export class WishService {
     }
   }
 
-  async recordView(slug: string): Promise<number> {
+  async recordView(slug: string, visitId?: string): Promise<number> {
     const wish = await wishRepository.findWishBySlug(slug);
     if (!wish) {
       throw new ApiError(404, "NOT_FOUND", "Wish not found");
@@ -137,6 +142,7 @@ export class WishService {
     if (viewCount === null) {
       throw new ApiError(404, "NOT_FOUND", "Wish not found");
     }
+    wishEventsService.record("wish_opened", wish, visitId);
     return viewCount;
   }
 
