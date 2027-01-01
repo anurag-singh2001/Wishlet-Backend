@@ -7,6 +7,7 @@ import {
   ReactBodySchema,
   SettingsBodySchema,
 } from "../schemas/wish.schema.js";
+import { readVisitId } from "../schemas/insights.schema.js";
 import { mediaService } from "../services/media.service.js";
 import { reactionService } from "../services/reaction.service.js";
 import { creationGuardService } from "../services/creation-guard.service.js";
@@ -38,7 +39,7 @@ export class WishController {
     const user = requireUser(request, "Sign in to create a wish.");
     const data = CreateWishSchema.parse(request.body);
     await creationGuardService.assertCanCreate(user.id, data.templateId, data.occasion);
-    const wish = await wishService.createWish(data, user.id);
+    const wish = await wishService.createWish(data, user.id, readVisitId(request.body));
 
     const baseUrl = resolvePublicBaseUrl({
       frontendUrl: env.FRONTEND_URL,
@@ -80,7 +81,7 @@ export class WishController {
 
   async recordView(request: FastifyRequest, reply: FastifyReply) {
     const { slug } = GetWishParamsSchema.parse(request.params);
-    const viewCount = await wishService.recordView(slug);
+    const viewCount = await wishService.recordView(slug, readVisitId(request.body));
     return reply.send({ viewCount });
   }
 
@@ -93,7 +94,8 @@ export class WishController {
   async react(request: FastifyRequest, reply: FastifyReply) {
     const { slug } = GetWishParamsSchema.parse(request.params);
     const { reaction, voterId } = ReactBodySchema.parse(request.body);
-    return reply.send(await reactionService.react(slug, reaction, voterId));
+    const visitId = readVisitId(request.body);
+    return reply.send(await reactionService.react(slug, reaction, voterId, visitId));
   }
 
   async updateSettings(request: FastifyRequest, reply: FastifyReply) {

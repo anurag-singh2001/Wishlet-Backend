@@ -10,8 +10,22 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     env:
-      # Dummy value: the tests mock every repository and nothing connects to a database.
+      # The throwaway Postgres below. `npm test` mocks every repository; only test:db uses it.
       DATABASE_URL: postgresql://test:test@localhost:5432/test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,3 +37,5 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - run: npx prisma migrate deploy
+      - run: npm run test:db

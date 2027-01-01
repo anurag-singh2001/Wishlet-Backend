@@ -63,3 +63,38 @@ model SiteSetting {
   value     Json
   updatedAt DateTime @updatedAt
 }
+
+// Counting. No relations on purpose: these rows must survive when a wish or user is deleted.
+model Visit {
+  id        String   @id @db.Uuid
+  visitorId String   @db.Uuid
+  startedAt DateTime @default(now())
+  source    String
+  medium    String
+  campaign  String
+  landing   String
+  via       String
+  country   String
+  region    String
+  device    String
+  isApp     Boolean
+  wishKey   String?
+
+  @@index([startedAt])
+  @@index([visitorId])
+}
+
+model Event {
+  id         String   @id @default(uuid()) @db.Uuid
+  visitId    String?  @db.Uuid
+  name       String
+  at         DateTime @default(now())
+  occasion   String?
+  templateId String?
+  wishKey    String?
+  props      Json
+
+  @@index([name, at])
+  @@index([visitId])
+  @@index([wishKey])
+}

@@ -11,6 +11,8 @@ import { adminRoutes } from "./routes/admin.routes.js";
 import { configRoutes } from "./routes/config.routes.js";
 import { registerAuth } from "./plugins/auth.js";
 import { uploadRoutes } from "./routes/upload.routes.js";
+import { insightsRoutes } from "./routes/insights.routes.js";
+import { isRecordingOn } from "./utils/insights-keys.js";
 import { ApiError, setupErrorHandler } from "./plugins/error-handler.js";
 
 export async function buildApp() {
@@ -24,6 +26,9 @@ export async function buildApp() {
 
   // --- Setup Error Handler ---
   setupErrorHandler(app);
+  if (!isRecordingOn()) {
+    app.log.warn("EVENTS_KEY or INSIGHTS_SECRET is not set; visits and events are not recorded.");
+  }
   await registerAuth(app);
 
   await app.register(rateLimit, {
@@ -83,6 +88,7 @@ export async function buildApp() {
   await app.register(configRoutes, { prefix: "/api/v1/config" });
   await app.register(adminRoutes, { prefix: "/api/v1/admin" });
   await app.register(authRoutes, { prefix: "/api/v1" });
+  await app.register(insightsRoutes, { prefix: "/api/v1/events" });
 
   return app;
 }
