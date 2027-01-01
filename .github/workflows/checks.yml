@@ -38,4 +38,9 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npx prisma migrate deploy
+      # The live database has these two columns, but no migration ever created them.
+      - name: Add the photo columns missing from the migrations (throwaway database only)
+        run: |
+          echo 'ALTER TABLE "Wish" ADD COLUMN "photoUrl" TEXT, ADD COLUMN "photoPublicId" TEXT;' \
+            | npx prisma db execute --stdin --schema prisma/schema.prisma
       - run: npm run test:db
