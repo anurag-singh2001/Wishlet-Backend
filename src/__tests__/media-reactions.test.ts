@@ -1,6 +1,7 @@
 import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert";
 import { wishService } from "../services/wish.service.js";
+import { wishSettingsService } from "../services/wish-settings.service.js";
 import { mediaService } from "../services/media.service.js";
 import { reactionService } from "../services/reaction.service.js";
 import { storageService } from "../services/storage.service.js";
@@ -285,13 +286,16 @@ describe("reactions", () => {
       saved = c;
     }) as unknown as typeof wishRepository.updateContent;
     await assert.rejects(
-      wishService.updateSettings("s", { deleteToken: "bad" }, false),
+      wishSettingsService.updateSettings("s", { deleteToken: "bad" }, { reactionsEnabled: false }),
       code(403, "FORBIDDEN"),
     );
     assert.strictEqual(saved, null);
-    assert.deepStrictEqual(await wishService.updateSettings("s", { deleteToken: "tok" }, false), {
-      reactionsEnabled: false,
-    });
+    const changed = await wishSettingsService.updateSettings(
+      "s",
+      { deleteToken: "tok" },
+      { reactionsEnabled: false },
+    );
+    assert.deepStrictEqual(changed, { reactionsEnabled: false });
     assert.deepStrictEqual(saved, { message: "hi", reactionsEnabled: false });
   });
 });

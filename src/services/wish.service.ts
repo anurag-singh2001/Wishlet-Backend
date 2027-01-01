@@ -5,22 +5,18 @@ import { areReactionsEnabled, reactionService } from "./reaction.service.js";
 import { rejectIfExpired } from "../utils/expiry.js";
 import type { CreateWishInput } from "../schemas/wish.schema.js";
 import { ApiError } from "../plugins/error-handler.js";
-import { env } from "../config/env.js";
 import { Prisma } from "@prisma/client";
 import crypto from "node:crypto";
-import { hashDeleteToken, isValidDeleteToken } from "../utils/delete-token.js";
+import { hashDeleteToken } from "../utils/delete-token.js";
+import { resolveExpiresAt } from "../utils/keep-for.js";
+import { assertOwnerAccess, type OwnerAccess } from "../utils/owner-access.js";
 import { slugPrefix } from "../utils/slug.js";
 import { wishEventsService } from "./wish-events.service.js";
-
-/** Proof of ownership: the creator's delete token and/or the signed-in owner's user id. */
-export interface OwnerAccess {
-  deleteToken?: string;
-  userId?: string;
-}
 
 export class WishService {
   async createWish(data: CreateWishInput, ownerId?: string, visitId?: string) {
     const MAX_RETRIES = 3;
+    const expiresAt = resolveExpiresAt(data.keepFor, Date.now());
 
     const { content, photoUrl, photoPublicId } = await mediaService.sanitize(
       (data.content || {}) as Record<string, unknown>,
@@ -42,7 +38,7 @@ export class WishService {
           photoPublicId,
           deleteTokenHash,
           ...(ownerId ? { owner: { connect: { id: ownerId } } } : {}),
-          expiresAt: new Date(Date.now() + env.WISH_TTL_HOURS * 3600_000),
+          expiresAt,
           content: content as Prisma.InputJsonValue,
           slug,
         });
@@ -116,22 +112,6 @@ export class WishService {
     return wishRepository.deleteExpired(cutoff);
   }
 
-  private assertOwnerAccess<T extends { deleteTokenHash: string | null; ownerId: string | null }>(
-    wish: T | null,
-    access: OwnerAccess,
-  ): asserts wish is T {
-    if (!wish) {
-      throw new ApiError(404, "NOT_FOUND", "Wish not found");
-    }
-    const byToken =
-      access.deleteToken !== undefined &&
-      isValidDeleteToken(access.deleteToken, wish.deleteTokenHash);
-    const byOwner = !!access.userId && wish.ownerId === access.userId;
-    if (!byToken && !byOwner) {
-      throw new ApiError(403, "FORBIDDEN", "Invalid delete token");
-    }
-  }
-
   async recordView(slug: string, visitId?: string): Promise<number> {
     const wish = await wishRepository.findWishBySlug(slug);
     if (!wish) {
@@ -148,7 +128,7 @@ export class WishService {
 
   async getWishStats(slug: string, access: OwnerAccess) {
     const wish = await wishRepository.findWishBySlug(slug);
-    this.assertOwnerAccess(wish, access);
+    assertOwnerAccess(wish, access);
     return {
       viewCount: wish.viewCount,
       createdAt: wish.createdAt,
@@ -158,22 +138,10 @@ export class WishService {
     };
   }
 
-  async updateSettings(
-    slug: string,
-    access: OwnerAccess,
-    reactionsEnabled: boolean,
-  ): Promise<{ reactionsEnabled: boolean }> {
-    const wish = await wishRepository.findWishBySlug(slug);
-    this.assertOwnerAccess(wish, access);
-    const content = { ...((wish.content || {}) as Record<string, unknown>), reactionsEnabled };
-    await wishRepository.updateContent(wish.id, content as Prisma.InputJsonValue);
-    return { reactionsEnabled };
-  }
-
   async deleteWish(id: string, access: OwnerAccess) {
     const wish =
       (await wishRepository.findWishById(id)) || (await wishRepository.findWishBySlug(id));
-    this.assertOwnerAccess(wish, access);
+    assertOwnerAccess(wish, access);
     await this.destroyMedia(wish, [wish.id]);
     return wishRepository.deleteWish(wish.id);
   }
