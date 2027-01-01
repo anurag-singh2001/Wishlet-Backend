@@ -88,6 +88,9 @@ The backend server will start on `http://localhost:3001`.
 ### 🎨 Templates
 - `GET /api/v1/templates` — Lists available Wishlet design templates.
 
+### 📊 Counting
+- `POST /api/v1/events` — Visits and steps from the site; needs `X-Events-Key`. Off unless `EVENTS_KEY` and `INSIGHTS_SECRET` are set (see `.env.example`). Rows are deleted after 400 days.
+
 ### 🖼️ Photo Uploads
 - `POST /api/v1/uploads/signature` — Generates a signed SHA-1 authorization token for direct browser-to-Cloudinary CDN uploads.
 - `POST /api/v1/uploads/image` — Server-assisted photo upload endpoint with local preview fallback.
@@ -104,6 +107,7 @@ The backend server will start on `http://localhost:3001`.
 | `typecheck` | `tsc --noEmit` | Runs static type check |
 | `lint` | `eslint src/` | Runs ESLint code style check |
 | `test` | `tsx --test src/__tests__/*.test.ts` | Executes automated unit test suite |
+| `test:db` | `node --test src/__tests__/db/*.test.ts` | Database tests; run only in CI against its throwaway Postgres |
 
 ---
 

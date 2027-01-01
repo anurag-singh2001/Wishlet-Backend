@@ -5,6 +5,7 @@ import { reactionRepository } from "../repositories/reaction.repository.js";
 import { wishRepository } from "../repositories/wish.repository.js";
 import { REACTION_IDS, type ReactionId } from "../schemas/wish.schema.js";
 import { rejectIfExpired } from "../utils/expiry.js";
+import { wishEventsService } from "./wish-events.service.js";
 
 export function areReactionsEnabled(content: unknown): boolean {
   return (content as Record<string, unknown> | null)?.["reactionsEnabled"] !== false;
@@ -19,6 +20,7 @@ export class ReactionService {
     slug: string,
     reaction: ReactionId | null,
     voterId: string,
+    visitId?: string,
   ): Promise<{ reaction: ReactionId | null }> {
     const wish = await wishRepository.findWishBySlug(slug);
     if (!wish) throw new ApiError(404, "NOT_FOUND", "Wish not found");
@@ -29,6 +31,10 @@ export class ReactionService {
     const voterHash = hashVoter(voterId);
     if (reaction === null) await reactionRepository.remove(wish.id, voterHash);
     else await reactionRepository.upsert(wish.id, voterHash, reaction);
+    // Clearing a reaction is not a reaction.
+    if (reaction !== null) {
+      wishEventsService.record("wish_reacted", wish, visitId, { reaction });
+    }
     return { reaction };
   }
 

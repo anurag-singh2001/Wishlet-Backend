@@ -5,3 +5,6 @@ process.env["DIRECT_URL"] = process.env["DATABASE_URL"];
 process.env["CLOUDINARY_CLOUD_NAME"] = "";
 process.env["CLOUDINARY_API_KEY"] = "";
 process.env["CLOUDINARY_API_SECRET"] = "";
+// Recording is off unless a test turns it on.
+process.env["EVENTS_KEY"] = "";
+process.env["INSIGHTS_SECRET"] = "";
