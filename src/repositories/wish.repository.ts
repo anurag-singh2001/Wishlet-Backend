@@ -58,6 +58,19 @@ export class WishRepository {
     return prisma.wish.update({ where: { id }, data: { content } });
   }
 
+  /** Writes only if the wish lasts until `until` or later. Returns whether it was written. */
+  async updateIfActive(
+    id: string,
+    data: Prisma.WishUpdateManyMutationInput,
+    until: Date,
+  ): Promise<boolean> {
+    const result = await prisma.wish.updateMany({
+      where: { id, OR: [{ expiresAt: null }, { expiresAt: { gte: until } }] },
+      data,
+    });
+    return result.count > 0;
+  }
+
   /** Number of wishes other than `excludeIds` that reference this Cloudinary public id. */
   async countOtherReferences(publicId: string, excludeIds: string[]): Promise<number> {
     return prisma.wish.count({

@@ -1,5 +1,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { wishService, type OwnerAccess } from "../services/wish.service.js";
+import { wishService } from "../services/wish.service.js";
+import { wishSettingsService } from "../services/wish-settings.service.js";
+import type { OwnerAccess } from "../utils/owner-access.js";
 import {
   CreateWishSchema,
   DeleteWishHeadersSchema,
@@ -101,8 +103,8 @@ export class WishController {
   async updateSettings(request: FastifyRequest, reply: FastifyReply) {
     const { slug } = GetWishParamsSchema.parse(request.params);
     const access = ownerAccess(request);
-    const { reactionsEnabled } = SettingsBodySchema.parse(request.body);
-    return reply.send(await wishService.updateSettings(slug, access, reactionsEnabled));
+    const settings = SettingsBodySchema.parse(request.body);
+    return reply.send(await wishSettingsService.updateSettings(slug, access, settings));
   }
 
   async deleteWish(request: FastifyRequest, reply: FastifyReply) {

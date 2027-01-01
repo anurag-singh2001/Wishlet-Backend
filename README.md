@@ -58,6 +58,10 @@ Built with **Fastify**, **TypeScript**, **Prisma ORM**, **PostgreSQL (Neon)**, a
    CLOUDINARY_CLOUD_NAME=your_cloud_name
    CLOUDINARY_API_KEY=your_api_key
    CLOUDINARY_API_SECRET=your_api_secret
+
+   # Optional: a wish stays WISH_TTL_HOURS unless the sender chooses, up to MAX_WISH_DAYS
+   WISH_TTL_HOURS=24
+   MAX_WISH_DAYS=90
    ```
 
 5. Push Prisma database schema:
@@ -83,6 +87,7 @@ The backend server will start on `http://localhost:3001`.
 - `GET /api/v1/wishes` — API usage guide.
 - `POST /api/v1/wishes` — Creates a new Wishlet and returns public shareable URL.
 - `GET /api/v1/wishes/:slug` — Fetches a public Wishlet by unique URL slug.
+- `PATCH /api/v1/wishes/:slug/settings` — Creator only: turns reactions on or off, or changes how long the Wishlet stays (`keepFor`).
 - `DELETE /api/v1/wishes/:slug` — Deletes a Wishlet and purges associated Cloudinary media.
 
 ### 🎨 Templates
