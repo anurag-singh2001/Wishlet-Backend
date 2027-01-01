@@ -1,6 +1,8 @@
 import { adminRepository } from "../repositories/admin.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
 import { ApiError } from "../plugins/error-handler.js";
+import type { WishFilter } from "../schemas/admin.schema.js";
+import { indiaDate, indiaMidnight } from "../utils/india-date.js";
 import { wishService } from "./wish.service.js";
 
 const DAY_MS = 86_400_000;
@@ -33,8 +35,9 @@ export class AdminService {
     return { totals, perDay, perOccasion, perTemplate };
   }
 
-  async listWishes(q: string, page: number) {
-    const { items, total } = await adminRepository.searchWishes(q, page);
+  async listWishes(q: string, page: number, filter: WishFilter = "all", now = new Date()) {
+    const today = indiaMidnight(indiaDate(now));
+    const { items, total } = await adminRepository.searchWishes(q, page, filter, today);
     return { items, total, page };
   }
 

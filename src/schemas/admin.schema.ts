@@ -78,6 +78,8 @@ export const StatsQuerySchema = z.object({
 export const WishListQuerySchema = z.object({
   q: z.string().trim().max(100).default(""),
   page: z.coerce.number().int().min(1).default(1),
+  filter: z.enum(["all", "today", "unopened", "blocked"]).default("all"),
 });
+export type WishFilter = z.infer<typeof WishListQuerySchema>["filter"];
 
 export const IdParamsSchema = z.object({ id: z.string().min(1) });
